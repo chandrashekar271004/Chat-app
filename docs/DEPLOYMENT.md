@@ -16,7 +16,7 @@ This setup runs the React client and Express/Socket.IO API in one Render web ser
 3. Wait for the first deployment to finish. The health check is `/api/health`; the app serves the UI, API, Socket.IO, and uploaded files from the same origin.
 4. Open the Render service URL, sign up or use any demo accounts you intentionally seeded, and verify login, encrypted messaging, Socket.IO delivery, and profile-image upload.
 
-The service uses the Node version required by the root `package.json`. The build runs `npm ci && npm run build`; the server starts with `npm run start -w server`.
+The root `package.json` constrains Render to supported Node 20–24 releases. The build runs `npm ci --include=dev && npm run build` so the Vite and TypeScript build tools are installed even though `NODE_ENV=production` is set. The server starts with `npm run start -w server`.
 
 ## Environment and free-tier limits
 

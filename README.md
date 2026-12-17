@@ -20,7 +20,7 @@ Pick one from [docs/ASSIGNMENTS.md](docs/ASSIGNMENTS.md) and build it fully: ser
 
 ## Run it
 
-You need **Node 20 or newer**. Then:
+You need **Node 20–24**. Then:
 
 ```bash
 npm install
