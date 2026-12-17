@@ -10,6 +10,7 @@ interface AuthValue {
 	login: (email: string, password: string) => Promise<void>;
 	register: (name: string, email: string, password: string) => Promise<void>;
 	logout: () => void;
+	updateUser: (user: User) => void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -57,6 +58,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 				const { data } = await api.post('/auth/register', { name, email, password });
 				start(data.token, data.user);
 			},
+			updateUser: setUser,
 		}),
 		[user, token, loading, logout, start]
 	);

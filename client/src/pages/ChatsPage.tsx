@@ -1,23 +1,29 @@
 import { Loader2, MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import ChatList from '~/components/ChatList';
 import { ConversationView } from '~/components/ConversationView';
 import { NewChatDialog } from '~/components/NewChatDialog';
+import { ProfileDialog } from '~/components/ProfileDialog';
+import { StarredMessagesDialog } from '~/components/StarredMessagesDialog';
 import { useSocketEvent } from '~/context/SocketContext';
 import { useChatInbox } from '~/hooks/useChatInbox';
 import { api } from '~/lib/api';
-import type { ChatSummary } from '~/types';
+import type { ChatSummary, Message } from '~/types';
 
 const TYPING_TIMEOUT_MS = 6000;
 
 /** The whole app after login: the chat list on the left, the open chat on the right (one at a time on a phone) */
 export const ChatsPage = () => {
+	const navigate = useNavigate();
 	const { chatId } = useParams();
-	const { chats, loading } = useChatInbox(chatId);
+	const { chats, loading, updateSettings } = useChatInbox(chatId);
+	const unreadCount = chats.reduce((total, chat) => total + (chat.muted ? 0 : chat.unreadCount || 0), 0);
 	const [showNewChat, setShowNewChat] = useState(false);
+	const [showProfile, setShowProfile] = useState(false);
+	const [showStarred, setShowStarred] = useState(false);
 	const [typing, setTyping] = useState<Record<string, boolean>>({});
 
 	// "typing…" in the chat list, for every chat (the open chat shows its own in the header)
@@ -37,15 +43,29 @@ export const ChatsPage = () => {
 		retry: false,
 	});
 	const chat = fromList || fetched;
+	const openStarredMessage = (message: Message) => {
+		setShowStarred(false);
+		navigate(`/chats/${message.chat}?message=${encodeURIComponent(message._id)}`);
+	};
 
 	useEffect(() => {
-		document.title = chat?.partner?.name ? `${chat.partner.name} · Vedaz Chat` : 'Vedaz Chat';
-	}, [chat?.partner?.name]);
+		const chatName = chat?.name || chat?.partner?.name;
+		const title = chatName ? `${chatName} · Vedaz Chat` : 'Vedaz Chat';
+		document.title = unreadCount ? `(${unreadCount}) ${title}` : title;
+	}, [chat?.name, chat?.partner?.name, unreadCount]);
 
 	return (
 		<div className='flex h-[100dvh] w-full overflow-hidden bg-white'>
 			<>
-				<ChatList chats={chats} loading={loading} typing={typing} onNewChat={() => setShowNewChat(true)} />
+				<ChatList
+					chats={chats}
+					loading={loading}
+					typing={typing}
+					onNewChat={() => setShowNewChat(true)}
+					onProfile={() => setShowProfile(true)}
+					onStarred={() => setShowStarred(true)}
+					onUpdateSettings={updateSettings}
+				/>
 			</>
 
 			<main className={clsx('min-h-0 min-w-0 flex-1 flex-col', chatId ? 'fixed inset-0 z-[100] flex md:static md:z-auto' : 'hidden md:flex')}>
@@ -58,7 +78,7 @@ export const ChatsPage = () => {
 						<p className='mt-2 max-w-sm text-sm text-gray-500'>Pick a chat on the left to read it, or start a new one.</p>
 					</section>
 				) : chat ? (
-					<ConversationView key={chat._id} chat={chat} />
+					<ConversationView key={chat._id} chat={chat} chats={chats} />
 				) : loading || fetching ? (
 					<div className='flex h-full items-center justify-center bg-[#F7F3FA]'>
 						<Loader2 className='animate-spin text-purple-500' />
@@ -69,6 +89,8 @@ export const ChatsPage = () => {
 			</main>
 
 			{showNewChat && <NewChatDialog onClose={() => setShowNewChat(false)} />}
+			{showProfile && <ProfileDialog onClose={() => setShowProfile(false)} />}
+			{showStarred && <StarredMessagesDialog chats={chats} onClose={() => setShowStarred(false)} onOpenMessage={openStarredMessage} />}
 		</div>
 	);
 };

@@ -28,8 +28,10 @@ export const mergeMessages = (current: Message[], incoming: Message[]) => {
 /** A MongoDB-style id made in the browser, so a message has its final id before the server has seen it (see README: "message ids") */
 export const makeMessageId = () => {
 	const timestamp = Math.floor(Date.now() / 1000).toString(16).padStart(8, '0');
-	const random = Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+	const randomBytes = crypto.getRandomValues(new Uint8Array(8));
+	const random = Array.from(randomBytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 	return timestamp + random;
 };
 
-export const previewOf = (content?: string, hasAttachments?: boolean) => content || (hasAttachments ? '📎 Attachment' : '');
+export const previewOf = (content?: string, hasAttachments?: boolean, encrypted?: boolean) =>
+	encrypted ? '🔒 Encrypted message' : content || (hasAttachments ? '📎 Attachment' : '');

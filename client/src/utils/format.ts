@@ -17,6 +17,13 @@ export const formatListTime = (date?: string | Date) => {
 	return d.toLocaleDateString([], { day: '2-digit', month: '2-digit', year: '2-digit' });
 };
 
+export const formatLastSeen = (date?: string | Date | null) => {
+	if (!date) return '';
+	const d = new Date(date);
+	const formatted = formatListTime(d);
+	return d.getTime() >= startOfToday() ? `Last seen today at ${formatted}` : `Last seen ${formatted}`;
+};
+
 /** The label of a day separator inside a conversation */
 export const formatDayLabel = (date: string | Date) => {
 	const d = new Date(date);

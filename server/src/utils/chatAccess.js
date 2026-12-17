@@ -4,7 +4,7 @@ const HttpError = require('./httpError');
 
 const isId = (v) => mongoose.isValidObjectId(v) && String(new mongoose.Types.ObjectId(String(v))) === String(v);
 
-// The chat, if `userId` is one of its two people; otherwise null. Every chat and message route/event goes through here.
+// The chat, if `userId` is a member; otherwise null. Every chat and message route/event goes through here.
 const findChatFor = async (chatId, userId) => {
 	if (!isId(chatId)) return null;
 	return Chat.findOne({ _id: chatId, participants: userId });
@@ -18,5 +18,6 @@ const requireChatFor = async (chatId, userId) => {
 };
 
 const otherParticipant = (chat, userId) => chat.participants.find((p) => String(p) !== String(userId));
+const otherParticipants = (chat, userId) => chat.participants.filter((p) => String(p) !== String(userId));
 
-module.exports = { isId, findChatFor, requireChatFor, otherParticipant };
+module.exports = { isId, findChatFor, requireChatFor, otherParticipant, otherParticipants };

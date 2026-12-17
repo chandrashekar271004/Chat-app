@@ -1,3 +1,6 @@
+process.env.REQUIRE_E2EE = 'false';
+process.env.REDIS_URL = '';
+
 const http = require('http');
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
@@ -10,7 +13,7 @@ const startTestServer = async () => {
 	const mongod = await MongoMemoryServer.create();
 	await mongoose.connect(mongod.getUri());
 	const server = http.createServer(createApp());
-	const io = setupSocket(server);
+	const socketRuntime = await setupSocket(server);
 	await new Promise((r) => server.listen(0, r));
 	const url = `http://localhost:${server.address().port}`;
 
@@ -47,8 +50,8 @@ const startTestServer = async () => {
 
 	const stop = async () => {
 		sockets.forEach((s) => s.close());
-		io.close();
-		await new Promise((r) => server.close(r));
+		await socketRuntime.close();
+		await new Promise((r) => setTimeout(r, 100));
 		await mongoose.disconnect();
 		await mongod.stop();
 	};

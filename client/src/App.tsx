@@ -2,6 +2,7 @@ import { Loader2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from '~/context/AuthContext';
+import { EncryptionProvider } from '~/context/EncryptionContext';
 import { SocketProvider } from '~/context/SocketContext';
 import SigninWithEmail from '~/pages/signin/route';
 import { ChatsPage } from '~/pages/ChatsPage';
@@ -14,7 +15,7 @@ const RequireAuth = ({ children }: { children: ReactNode }) => {
 				<Loader2 className='animate-spin text-purple-500' />
 			</div>
 		);
-	return user ? <SocketProvider>{children}</SocketProvider> : <Navigate to='/signin' replace />;
+	return user ? <SocketProvider><EncryptionProvider>{children}</EncryptionProvider></SocketProvider> : <Navigate to='/signin' replace />;
 };
 
 export const App = () => (

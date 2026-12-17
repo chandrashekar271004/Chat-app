@@ -1,9 +1,11 @@
 const path = require('path');
 const crypto = require('crypto');
+const fs = require('fs');
 const multer = require('multer');
 const HttpError = require('../utils/httpError');
 
 const UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads');
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 const MAX_FILES = 6;
 const MAX_BYTES = 20 * 1024 * 1024;
 
@@ -34,4 +36,10 @@ const attachmentUpload = multer({
 	fileFilter: (_req, file, cb) => (KIND_BY_MIME(file.mimetype) ? cb(null, true) : cb(new HttpError(400, `"${file.originalname}": this type of file can't be sent`))),
 }).array('files', MAX_FILES);
 
-module.exports = { attachmentUpload, kindOfMime: (m) => KIND_BY_MIME(m) || 'file', UPLOAD_DIR };
+const avatarUpload = multer({
+	storage,
+	limits: { fileSize: MAX_BYTES, files: 1 },
+	fileFilter: (_req, file, cb) => (KIND_BY_MIME(file.mimetype) === 'image' ? cb(null, true) : cb(new HttpError(400, 'Please choose a supported image file'))),
+}).single('avatar');
+
+module.exports = { attachmentUpload, avatarUpload, kindOfMime: (m) => KIND_BY_MIME(m) || 'file', UPLOAD_DIR };

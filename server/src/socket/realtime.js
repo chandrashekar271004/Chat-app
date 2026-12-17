@@ -12,6 +12,9 @@ const emitToUser = (userId, event, payload) => {
 	if (io) io.to(userRoom(userId)).emit(event, payload);
 };
 
-const isOnline = (userId) => (io?.sockets.adapter.rooms.get(userRoom(userId))?.size || 0) > 0;
+const isOnline = async (userId) => {
+	if (!io) return false;
+	return (await io.in(userRoom(userId)).fetchSockets()).length > 0;
+};
 
 module.exports = { setIO, userRoom, emitToUser, isOnline };
